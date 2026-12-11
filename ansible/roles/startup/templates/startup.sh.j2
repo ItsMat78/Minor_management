@@ -1,5 +1,8 @@
 #!/bin/bash
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-su -c "pm2 resurrect" {{ ansible_user }}
-su -c "pm2 save" {{ ansible_user }}
+# PM2 is brought up at boot by pm2-{{ ansible_user }}.service (the pm2 role), which runs
+# `pm2 resurrect` itself. Do NOT resurrect here as well: two resurrects at boot registered
+# minor-portal twice, the second copy crash-looped on EADDRINUSE :5000 tens of thousands of
+# times a day, and the bloated PM2 daemon was eventually OOM-killed, taking the portal down.
+# Likewise no `pm2 save` here: saving mid-boot can capture a half-started process list.
 systemctl start {{ github_runner_service_name }}
