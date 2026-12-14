@@ -1,7 +1,7 @@
 /**
  * Integration tests for the archive endpoints: every user sees every archived (approved) project,
  * limited to title/description/tags/members/supervisor/session/semester unless it is their own.
- * Students see only their own marks; the mentor sees every member's.
+ * Students never see marks, not even their own; the mentor sees every member's.
  */
 import request from 'supertest';
 import app from '../../app';
@@ -60,7 +60,7 @@ describe('GET /api/projects/archived (student)', () => {
         expect(Object.keys(entry.members[0])).toEqual(['name']);
     });
 
-    it('lists own project first, with only their own marks', async () => {
+    it('lists own project first, without any marks', async () => {
         const me = await createTestUser({ name: 'Me', rollNumber: '23IT001' });
         const mate = await createTestUser({ name: 'Mate', rollNumber: '23IT003' });
         const other = await createTestUser({ rollNumber: '23IT002' });
@@ -74,7 +74,8 @@ describe('GET /api/projects/archived (student)', () => {
         expect(mine.groupName).toBe('G-Mine');
         const meEntry = mine.members.find((m: any) => m.name === 'Me');
         const mateEntry = mine.members.find((m: any) => m.name === 'Mate');
-        expect(meEntry.marks).toEqual({ midTerm: 21, endTerm: 41 });
+        expect(meEntry.rollNumber).toBe('23IT001');
+        expect(meEntry.marks).toBeUndefined();
         expect(mateEntry.marks).toBeUndefined();
         expect(mine.feedback).toBeUndefined();
     });
@@ -89,7 +90,7 @@ describe('GET /api/projects/archived (student)', () => {
         });
         const res = await get('/api/projects/archived', me);
         expect(res.body[0]).toMatchObject({ isMine: true, semester: 5 });
-        expect(res.body[0].members[0].marks).toEqual({ midTerm: 18, endTerm: null });
+        expect(res.body[0].members[0].marks).toBeUndefined();
     });
 
     it('leaves out archived projects that were never approved', async () => {

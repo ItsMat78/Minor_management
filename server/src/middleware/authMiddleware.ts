@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User, { UserRole, coordinatorIsActive } from '../models/User';
+import { hideResultsFrom } from '../utils/hideResults';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret';
 
@@ -37,6 +38,8 @@ export const auth = async (req: AuthRequest, res: Response, next: NextFunction) 
     }
 
     req.user = decoded;
+    // Students never see evaluation results, whichever endpoint the project comes back from.
+    if (decoded?.role === UserRole.STUDENT) hideResultsFrom(res);
     next();
 };
 

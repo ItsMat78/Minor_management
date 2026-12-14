@@ -3,9 +3,9 @@ import { Users } from 'lucide-react';
 import Workbook, { type WorkbookEntry } from './Workbook';
 
 // One entry from /projects/archived or /projects/archived/faculty. Everyone gets the title,
-// description, tags, members, supervisor, session and semester; groupName, roll numbers, marks
+// description, tags, members, supervisor, session and semester; groupName, roll numbers
 // and the weekly workbook are only present on the viewer's own projects (the server leaves
-// them out otherwise).
+// them out otherwise). Marks are sent to the mentor only, never to students.
 export interface ArchivedProject {
     _id: string;
     title: string;

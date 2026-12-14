@@ -466,8 +466,8 @@ export const getProjects = async (req: Request, res: Response) => {
 // ── Archive ──────────────────────────────────────────────────────────────────
 // Every signed-in user can browse every archived (approved) project. Each entry is built from a
 // whitelist: anyone sees the title, description, tags, members, supervisor, session and semester.
-// Marks, the group name and the weekly workbook are added only for the viewer's own projects — a student sees their
-// own marks, the mentor sees every member's.
+// The group name, roll numbers and the weekly workbook are added only for the viewer's own projects. Marks
+// go to the mentor alone — students never see results, not even their own.
 
 // Semester the work belonged to, from the batch and the session it was archived in,
 // e.g. batch 2023 + "Even 2024-25" → 4.
@@ -536,8 +536,8 @@ const shapeArchiveEntry = (p: any, viewer: { id: string; email?: string; name?: 
             const base: any = { name: m.name };
             if (!isMine) return base;
             base.rollNumber = m.rollNumber;
-            // Students see only their own marks; the mentor sees everyone's.
-            if (viewer.isFaculty || isMember(m)) base.marks = marksFor(m);
+            // Only the mentor sees marks; students never see results.
+            if (viewer.isFaculty) base.marks = marksFor(m);
             return base;
         }),
     };
